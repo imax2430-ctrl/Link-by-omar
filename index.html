@@ -1,21 +1,24 @@
 
 <!DOCTYPE html>
-<html lang="ar">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Link By Omar</title>
+
 <style>
 body {
     background: #111;
     color: white;
-    font-family: Arial;
+    font-family: Arial, sans-serif;
     text-align: center;
     padding: 50px 15px;
 }
 h2 { color: #e53935; }
+p { color: #ccc; }
 </style>
 </head>
+
 <body>
 
 <h2>Link By Omar</h2>
@@ -27,10 +30,19 @@ const firebaseURL =
 
 async function redirect() {
     try {
-        let name = location.pathname.split("/").filter(Boolean).pop();
+        let parts = location.pathname.split("/").filter(Boolean);
 
-        if (!name || name === "Link-by-omar") {
-            throw new Error("الاسم المختصر غير موجود");
+        let name = parts[parts.length - 1] || "";
+
+        if (name === "index.html" ||
+            name === "Link-by-omar") {
+            name = "";
+        }
+
+        if (!name) {
+            document.getElementById("status").innerText =
+            "أدخل اسم الرابط المختصر";
+            return;
         }
 
         if (!/^[a-zA-Z0-9_-]+$/.test(name)) {
@@ -38,32 +50,35 @@ async function redirect() {
         }
 
         const response = await fetch(
-            firebaseURL + "/Links/" + encodeURIComponent(name) + ".json"
+            firebaseURL + "/Links/" +
+            encodeURIComponent(name) + ".json"
         );
 
-        if (!response.ok) throw new Error("تعذر الاتصال");
+        if (!response.ok) {
+            throw new Error("تعذر الاتصال بقاعدة البيانات");
+        }
 
         const data = await response.json();
 
         if (!data || !data.url) {
-            throw new Error("الرابط غير موجود");
+            throw new Error("الرابط المختصر غير موجود في قاعدة البيانات");
         }
 
         const target = new URL(data.url);
 
         if (target.protocol !== "https:" &&
             target.protocol !== "http:") {
-            throw new Error("الرابط غير صالح");
+            throw new Error("الرابط الأصلي غير صالح");
         }
 
         document.getElementById("status").innerText =
-            "سيتم تحويلك الآن...";
+        "تم العثور على الرابط، جاري التحويل...";
 
-        location.replace(target.href);
+        window.location.replace(target.href);
 
-    } catch (e) {
+    } catch (error) {
         document.getElementById("status").innerText =
-            e.message || "حدث خطأ أثناء التحويل";
+        error.message;
     }
 }
 
