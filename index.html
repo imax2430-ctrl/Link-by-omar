@@ -14,8 +14,12 @@ body {
     text-align: center;
     padding: 50px 15px;
 }
-h2 { color: #e53935; }
-p { color: #ccc; }
+h2 {
+    color: #e53935;
+}
+p {
+    color: #ccc;
+}
 </style>
 </head>
 
@@ -31,18 +35,14 @@ const firebaseURL =
 async function redirect() {
     try {
         let parts = location.pathname.split("/").filter(Boolean);
-
         let name = parts[parts.length - 1] || "";
 
-        if (name === "index.html" ||
-            name === "Link-by-omar") {
+        if (name === "index.html" || name === "Link-by-omar") {
             name = "";
         }
 
         if (!name) {
-            document.getElementById("status").innerText =
-            "أدخل اسم الرابط المختصر";
-            return;
+            throw new Error("اسم الرابط غير موجود");
         }
 
         if (!/^[a-zA-Z0-9_-]+$/.test(name)) {
@@ -50,7 +50,7 @@ async function redirect() {
         }
 
         const response = await fetch(
-            firebaseURL + "/Links/" +
+            firebaseURL + "/link/" +
             encodeURIComponent(name) + ".json"
         );
 
@@ -61,7 +61,7 @@ async function redirect() {
         const data = await response.json();
 
         if (!data || !data.url) {
-            throw new Error("الرابط المختصر غير موجود في قاعدة البيانات");
+            throw new Error("الرابط المختصر غير موجود");
         }
 
         const target = new URL(data.url);
@@ -72,13 +72,13 @@ async function redirect() {
         }
 
         document.getElementById("status").innerText =
-        "تم العثور على الرابط، جاري التحويل...";
+            "تم العثور على الرابط، جاري التحويل...";
 
         window.location.replace(target.href);
 
     } catch (error) {
         document.getElementById("status").innerText =
-        error.message;
+            error.message;
     }
 }
 
