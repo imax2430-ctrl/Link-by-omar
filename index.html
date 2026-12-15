@@ -19,26 +19,55 @@ h2 { color: #e53935; }
 <body>
 
 <h2>Link By Omar</h2>
-<p id="status">جاري تحويلك...</p>
+<p id="status">جاري البحث عن الرابط...</p>
 
 <script>
-const params = new URLSearchParams(window.location.search);
-const target = params.get("url");
+const firebaseURL =
+"https://v5rat-cfa27-default-rtdb.firebaseio.com";
 
-try {
-    const link = new URL(target);
+async function redirect() {
+    try {
+        let name = location.pathname.split("/").filter(Boolean).pop();
 
-    if (link.protocol === "https:" || link.protocol === "http:") {
+        if (!name || name === "Link-by-omar") {
+            throw new Error("الاسم المختصر غير موجود");
+        }
+
+        if (!/^[a-zA-Z0-9_-]+$/.test(name)) {
+            throw new Error("اسم الرابط غير صالح");
+        }
+
+        const response = await fetch(
+            firebaseURL + "/Links/" + encodeURIComponent(name) + ".json"
+        );
+
+        if (!response.ok) throw new Error("تعذر الاتصال");
+
+        const data = await response.json();
+
+        if (!data || !data.url) {
+            throw new Error("الرابط غير موجود");
+        }
+
+        const target = new URL(data.url);
+
+        if (target.protocol !== "https:" &&
+            target.protocol !== "http:") {
+            throw new Error("الرابط غير صالح");
+        }
+
         document.getElementById("status").innerText =
-        "سيتم تحويلك الآن...";
-        window.location.replace(link.href);
-    } else {
-        throw new Error();
+            "سيتم تحويلك الآن...";
+
+        location.replace(target.href);
+
+    } catch (e) {
+        document.getElementById("status").innerText =
+            e.message || "حدث خطأ أثناء التحويل";
     }
-} catch (e) {
-    document.getElementById("status").innerText =
-    "الرابط غير صالح أو غير موجود";
 }
+
+redirect();
 </script>
 
 </body>
