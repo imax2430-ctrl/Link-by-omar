@@ -4,26 +4,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Redirect</title>
+<title>Link By Omar</title>
+<style>
+body {
+    background: #111;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    padding: 50px 15px;
+}
+h2 { color: #e53935; }
+</style>
 </head>
 <body>
-<p>جاري تحويلك...</p>
+
+<h2>Link By Omar</h2>
+<p id="status">جاري تحويلك...</p>
 
 <script>
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(window.location.search);
 const target = params.get("url");
 
 try {
-    const parsed = new URL(target);
+    const link = new URL(target);
 
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-        location.replace(parsed.href);
+    if (link.protocol === "https:" || link.protocol === "http:") {
+        document.getElementById("status").innerText =
+        "سيتم تحويلك الآن...";
+        window.location.replace(link.href);
     } else {
-        document.body.innerHTML = "رابط غير صالح";
+        throw new Error();
     }
-} catch(e) {
-    document.body.innerHTML = "رابط غير صالح";
+} catch (e) {
+    document.getElementById("status").innerText =
+    "الرابط غير صالح أو غير موجود";
 }
 </script>
+
 </body>
 </html>
