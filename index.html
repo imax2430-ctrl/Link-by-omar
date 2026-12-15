@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redirect</title>
+</head>
+<body>
+<p>جاري تحويلك...</p>
+
+<script>
+const params = new URLSearchParams(location.search);
+const target = params.get("url");
+
+try {
+    const parsed = new URL(target);
+
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        location.replace(parsed.href);
+    } else {
+        document.body.innerHTML = "رابط غير صالح";
+    }
+} catch(e) {
+    document.body.innerHTML = "رابط غير صالح";
+}
+</script>
+</body>
+</html>
