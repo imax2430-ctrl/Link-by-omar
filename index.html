@@ -5,24 +5,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Link By Omar</title>
-
 <style>
 body {
     background: #111;
     color: white;
-    font-family: Arial, sans-serif;
+    font-family: Arial;
     text-align: center;
     padding: 50px 15px;
 }
-h2 {
-    color: #e53935;
-}
-p {
-    color: #ccc;
-}
+h2 { color: #e53935; }
 </style>
 </head>
-
 <body>
 
 <h2>Link By Omar</h2>
@@ -34,23 +27,15 @@ const firebaseURL =
 
 async function redirect() {
     try {
-        let parts = location.pathname.split("/").filter(Boolean);
-        let name = parts[parts.length - 1] || "";
+        const parts = location.pathname.split("/").filter(Boolean);
+        const name = parts[parts.length - 1] || "";
 
-        if (name === "index.html" || name === "Link-by-omar") {
-            name = "";
-        }
-
-        if (!name) {
+        if (!name || name === "index.html") {
             throw new Error("اسم الرابط غير موجود");
         }
 
-        if (!/^[a-zA-Z0-9_-]+$/.test(name)) {
-            throw new Error("اسم الرابط غير صالح");
-        }
-
         const response = await fetch(
-            firebaseURL + "/link/" +
+            firebaseURL + "/link/Links/" +
             encodeURIComponent(name) + ".json"
         );
 
@@ -61,24 +46,22 @@ async function redirect() {
         const data = await response.json();
 
         if (!data || !data.url) {
-            throw new Error("الرابط المختصر غير موجود");
+            throw new Error("الرابط غير موجود في Firebase");
         }
 
         const target = new URL(data.url);
 
-        if (target.protocol !== "https:" &&
-            target.protocol !== "http:") {
-            throw new Error("الرابط الأصلي غير صالح");
+        if (!["https:", "http:"].includes(target.protocol)) {
+            throw new Error("الرابط غير صالح");
         }
 
         document.getElementById("status").innerText =
-            "تم العثور على الرابط، جاري التحويل...";
+            "جاري تحويلك...";
 
-        window.location.replace(target.href);
+        location.replace(target.href);
 
-    } catch (error) {
-        document.getElementById("status").innerText =
-            error.message;
+    } catch (e) {
+        document.getElementById("status").innerText = e.message;
     }
 }
 
